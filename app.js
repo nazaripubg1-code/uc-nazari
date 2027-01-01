@@ -1,5 +1,5 @@
 // تنظیمات عمومی؛ این مقادیر محرمانه نیستند.
-const ORDER_API_URL = 'https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev/order';
+const ORDER_API_URL = 'https://uc-nazari.modivg0.workers.dev/order';
 const select = document.getElementById('package');
 const result = document.getElementById('result');
 
@@ -24,7 +24,7 @@ document.getElementById('orderForm').addEventListener('submit', async event => {
     result.textContent = 'لطفاً یکی از بسته‌های موجود را انتخاب کن.';
     return;
   }
-  if (ORDER_API_URL.includes('YOUR-WORKER-NAME') || !window.turnstile) {
+  if (!window.turnstile) {
     result.textContent = 'اتصال تلگرام هنوز راه‌اندازی نشده است. تنظیمات Worker و Turnstile باید تکمیل شود.';
     return;
   }
