@@ -1,6 +1,6 @@
 const ALLOWED_PACKAGES = new Set([60, 325, 660, 1800]);
 
-function corsHeaders(origin, allowedOrigin) {
+function corsHeaders(allowedOrigin) {
   return {
     'Access-Control-Allow-Origin': allowedOrigin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -15,7 +15,7 @@ export default {
     if (!env.ALLOWED_ORIGIN || origin !== env.ALLOWED_ORIGIN) {
       return new Response('Forbidden', {status:403});
     }
-    const headers = corsHeaders(origin, env.ALLOWED_ORIGIN);
+    const headers = corsHeaders(env.ALLOWED_ORIGIN);
     if (request.method === 'OPTIONS') return new Response(null, {status:204, headers});
     if (request.method !== 'POST' || new URL(request.url).pathname !== '/order') {
       return Response.json({ok:false,error:'Not found'}, {status:404,headers});
@@ -27,7 +27,7 @@ export default {
       const uc = Number(body.uc);
       const note = String(body.note || '').trim().slice(0,300);
       const turnstileToken = String(body.turnstileToken || '');
-      if (!/^\\d{5,20}$/.test(playerId) || !ALLOWED_PACKAGES.has(uc) || !turnstileToken) {
+      if (!/^\d{5,20}$/.test(playerId) || !ALLOWED_PACKAGES.has(uc) || !turnstileToken) {
         return Response.json({ok:false,error:'Invalid request'}, {status:400,headers});
       }
 
@@ -52,7 +52,7 @@ export default {
         'وضعیت: در انتظار بررسی مدیر',
         '',
         'این درخواست پرداخت یا تحویل را تأیید نمی‌کند.'
-      ].join('\\n');
+      ].join('\n');
 
       const telegramResponse = await fetch('https://api.telegram.org/bot' + env.BOT_TOKEN + '/sendMessage', {
         method:'POST',
