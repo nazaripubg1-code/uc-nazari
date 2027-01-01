@@ -23,6 +23,7 @@ document.querySelectorAll('.pack').forEach(card => card.addEventListener('click'
 
 document.getElementById('orderForm').addEventListener('submit', async event => {
   event.preventDefault();
+  const form = event.currentTarget;
   const playerId = document.getElementById('player').value.trim();
   const uc = select.value;
   const note = document.getElementById('note').value.trim();
@@ -45,7 +46,7 @@ document.getElementById('orderForm').addEventListener('submit', async event => {
     return;
   }
 
-  const submit = event.currentTarget.querySelector('button[type="submit"]');
+  const submit = form.querySelector('button[type="submit"]');
   submit.disabled = true;
   result.textContent = 'در حال ارسال درخواست...';
   try {
@@ -68,7 +69,7 @@ document.getElementById('orderForm').addEventListener('submit', async event => {
     }
 
     result.textContent = 'درخواست با موفقیت برای مدیر ارسال شد. کد پیگیری: ' + data.reference;
-    event.currentTarget.reset();
+    form.reset();
     document.querySelectorAll('.pack').forEach(x => x.classList.remove('active'));
     if (window.turnstile) window.turnstile.reset();
   } catch (error) {
