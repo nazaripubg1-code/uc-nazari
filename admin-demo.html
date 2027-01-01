@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10132d">
+<title>پنل نمایشی مدیریت | UC NAZARI</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e20;--panel:#151a36;--line:#30365d;--text:#f5f5ff;--muted:#aab0d0;--a:#6d7cff;--b:#a855f7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#28205b,transparent 38%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.8}
+header{padding:22px max(18px,calc((100% - 1100px)/2));border-bottom:1px solid #ffffff20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#0b0e20dd;position:sticky;top:0}
+.brand{font-weight:900;font-size:18px}.brand span{background:linear-gradient(120deg,var(--a),var(--b));padding:8px 12px;border-radius:12px;margin-left:8px}
+a{color:#c6c8ff}.wrap{max-width:1100px;margin:auto;padding:26px 18px 60px}.notice{background:#6d7cff18;border:1px solid #8b7cff66;border-radius:14px;padding:14px 16px;color:#d9dcff;margin-bottom:22px}
+h1{font-size:clamp(24px,5vw,36px);margin:0 0 6px}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:22px 0}
+.card,.tablebox{background:linear-gradient(145deg,#171d3b,#11152e);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stat strong{font-size:28px;display:block}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select{background:#0d1128;color:white;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;min-width:160px}
+.tablebox{padding:0;overflow:hidden}table{width:100%;border-collapse:collapse;text-align:right}th,td{padding:13px 15px;border-bottom:1px solid var(--line);font-size:13px}th{color:#c6c8ff;background:#ffffff08}tr:last-child td{border-bottom:0}
+.status{display:inline-block;border-radius:20px;padding:3px 10px;background:#6d7cff22;color:#d8dcff;white-space:nowrap}
+button{border:1px solid var(--line);background:#24294c;color:white;border-radius:9px;padding:7px 10px;font:inherit;cursor:pointer}button:hover{border-color:#9a8cff}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
+@media(max-width:720px){.stats{grid-template-columns:1fr}.tablebox{overflow-x:auto}table{min-width:650px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span>UC</span> UC NAZARI</div><a href="./index.html">بازگشت به صفحه اصلی</a></header>
+<main class="wrap">
+<div class="notice"><strong>حالت نمایشی و آزمایشی</strong><br>این صفحه فقط با داده‌های ساختگی کار می‌کند. ورود مدیر، پایگاه‌داده و اتصال به سفارش واقعی ندارد. اطلاعات واقعی بازیکن، رمز، کد تأیید یا اطلاعات پرداخت وارد نکنید.</div>
+<h1>پنل مدیریت درخواست‌ها</h1>
+<p class="muted">پیش‌نمایش رابط مدیریت برای آزمایش ظاهر و فیلترها؛ تغییر وضعیت‌ها فقط در همین صفحه و تا زمان بارگذاری مجدد باقی می‌ماند.</p>
+<section class="stats">
+<div class="card stat"><span class="muted">درخواست‌های نمونه</span><strong id="total">۴</strong></div>
+<div class="card stat"><span class="muted">در انتظار بررسی</span><strong id="pending">۲</strong></div>
+<div class="card stat"><span class="muted">نمونه‌های تکمیل‌شده</span><strong id="done">۱</strong></div>
+</section>
+<div class="toolbar">
+<input id="search" type="search" placeholder="جست‌وجوی کد آزمایشی…" aria-label="جست‌وجو">
+<select id="filter" aria-label="فیلتر وضعیت"><option value="all">همه وضعیت‌ها</option><option value="new">جدید</option><option value="review">در حال بررسی</option><option value="done">تکمیل‌شده (نمونه)</option><option value="rejected">بسته‌شده</option></select>
+</div>
+<div class="tablebox"><table>
+<thead><tr><th>کد پیگیری</th><th>شناسه ساختگی</th><th>بسته نمایشی</th><th>زمان نمونه</th><th>وضعیت</th><th>تغییر وضعیت</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+</main>
+<footer>© UC NAZARI — پنل نمایشی؛ بدون سفارش، پرداخت یا تحویل واقعی</footer>
+<script>
+const requests=[
+ {id:"DEMO-A102",player:"TEST-10001",pack:"۶۰ UC (نمونه)",time:"۱۴:۰۵",status:"new"},
+ {id:"DEMO-B205",player:"TEST-10002",pack:"۳۲۵ UC (نمونه)",time:"۱۴:۱۲",status:"review"},
+ {id:"DEMO-C309",player:"TEST-10003",pack:"۶۶۰ UC (نمونه)",time:"۱۴:۲۰",status:"done"},
+ {id:"DEMO-D411",player:"TEST-10004",pack:"۱۸۰۰ UC (نمونه)",time:"۱۴:۲۷",status:"new"}
+];
+const labels={new:"جدید",review:"در حال بررسی",done:"تکمیل‌شده (نمونه)",rejected:"بسته‌شده"};
+const rows=document.getElementById("rows"),search=document.getElementById("search"),filter=document.getElementById("filter");
+function render(){
+ const q=search.value.trim().toLowerCase(),f=filter.value;
+ const shown=requests.filter(x=>(f==="all"||x.status===f)&&[x.id,x.player,x.pack].join(" ").toLowerCase().includes(q));
+ rows.innerHTML=shown.map(x=>`<tr><td dir="ltr">${x.id}</td><td dir="ltr">${x.player}</td><td>${x.pack}</td><td>${x.time}</td><td><span class="status">${labels[x.status]}</span></td><td><button data-id="${x.id}" data-status="new">جدید</button> <button data-id="${x.id}" data-status="review">بررسی</button> <button data-id="${x.id}" data-status="done">تکمیل</button> <button data-id="${x.id}" data-status="rejected">بستن</button></td></tr>`).join("")||'<tr><td colspan="6">موردی پیدا نشد.</td></tr>';
+ document.getElementById("total").textContent=requests.length.toLocaleString("fa-IR");
+ document.getElementById("pending").textContent=requests.filter(x=>["new","review"].includes(x.status)).length.toLocaleString("fa-IR");
+ document.getElementById("done").textContent=requests.filter(x=>x.status==="done").length.toLocaleString("fa-IR");
+}
+rows.addEventListener("click",e=>{const b=e.target.closest("button[data-id]");if(!b)return;const item=requests.find(x=>x.id===b.dataset.id);if(item){item.status=b.dataset.status;render();}});
+search.addEventListener("input",render);filter.addEventListener("change",render);render();
+</script>
+</body>
+</html>
